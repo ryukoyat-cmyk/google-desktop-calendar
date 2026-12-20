@@ -46,13 +46,14 @@ function render() {
   document.documentElement.style.setProperty("--bg-opacity",String(data.settings?.opacity??.7))
   $("connect").hidden=data.connected
   $("connect").textContent=data.reauth?"Google 재로그인":"Google 계정으로 로그인"
+  $("connect").disabled=data.loginAvailable===false
   const syncLabel=(name,state)=>name+" "+(data.connected?(state?.ok?"동기화됨 "+new Date(state.at).toLocaleTimeString("ko-KR"):state?.error||"확인 중"):"연결 필요")
   $("connections").textContent=syncLabel("Calendar",data.calendarSync)+" · "+syncLabel("Tasks",data.taskSync)
 
   $("info").textContent = [
     data.legacy ? "구버전 파일 있음 · 이전 안내 확인" : "",
     data.notice,
-    data.connected ? "로그인됨" : data.reauth ? "재로그인 필요" : data.loginAvailable===false ? "배포자 OAuth 구성 필요" : "Google 연결 필요",
+    data.connected ? "로그인됨" : data.reauth ? "재로그인 필요" : data.loginAvailable===false ? "로그인 지원 배포본 필요" : "Google 연결 필요",
     "미전송 " + (data.queue?.length || 0) + "건",
   ]
     .filter(Boolean)
@@ -144,7 +145,7 @@ function render() {
     }
     cell.ondblclick = (ev) => {
       if (ev.target.closest("button,input")) return;
-      if(!data.connected&&!data.signedIn){run(api.login);return;}
+      if(!data.connected&&!data.signedIn){if(data.loginAvailable!==false)run(api.login);else status("로그인 지원 배포본이 필요합니다.");return;}
       open({ date, kind: "event", title: "" });
     };
     cell.ondragover = (e) => e.preventDefault();
@@ -237,7 +238,7 @@ $("settings").onclick = async () => {
   $("opacity").value=Math.round(current.settings.opacity*100)
   $("privacy").checked = current.settings.privacy;
   $("logout").hidden = !(data.signedIn||data.connected);
-  $("login").disabled = data.connected;
+  $("login").disabled = data.connected || data.loginAvailable===false;
   $("filters").replaceChildren();
   for (const [i, q] of (data.queue || []).entries()) {
     const b = document.createElement("button");

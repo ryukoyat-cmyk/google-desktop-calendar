@@ -26,6 +26,7 @@ const areas=()=>[screen.getPrimaryDisplay().workArea,...screen.getAllDisplays().
 const google=require("./sync.cjs")
 const {readConfig}=require("./oauth-config.cjs")
 let readyConfig=null,authExpired=false,tokenExpiry=0,syncScheduled=false
+let desktopController, desktopWanted=false;
 let db,
   win,
   tray,
@@ -125,8 +126,13 @@ async function logout() {
     failed = true;
   }
   db.clear();
+  const settings=store.settings;
   store = blank();
-  refresh = config = token = undefined; authExpired=false; tokenExpiry=0;
+  store.settings=settings;
+  refresh = token = undefined; config=readyConfig; authExpired=false; tokenExpiry=0;
+  // The app registration identifies the installation. Keep it encrypted for a future login.
+  // The account token, owner, cached events and tasks have been cleared.
+  save();
   win.webContents.reload();
   if (failed)
     dialog.showErrorBox(
@@ -136,42 +142,37 @@ async function logout() {
   return view();
 }
 const { execFile } = require("node:child_process");
-function desktop(detach = false) {
-  if (process.platform !== "win32") return;
-  if (
-    crypto
-      .createHash("sha256")
-      .update(fs.readFileSync(path.join(__dirname, "desktop.ps1")))
-      .digest("hex") !==
-    "b68943569d91e5ac15318108633af9cea5ec37f89e9dd09c2ad16132a611f17a"
-  )
-    return dialog.showErrorBox("실행 중단", "도우미 파일이 변경되었습니다.");
-  const h = win.getNativeWindowHandle();
-  execFile(
-    path.join(
-      process.env.SystemRoot,
-      "System32",
-      "WindowsPowerShell",
-      "v1.0",
-      "powershell.exe",
-    ),
-    [
-      "-NoProfile",
-      "-NonInteractive",
-      "-File",
-      path.join(__dirname, "desktop.ps1"),
-      "-Handle",
-      String(h.readBigUInt64LE()),
-      ...(detach ? ["-Detach"] : []),
-    ],
-    { windowsHide: true },
-    (err) => {
-      if (err) {
-        store.desktopError = "바탕화면 고정 실패: 일반 위젯 모드";
-        publish();
-      }
-    },
-  );
+const {createDesktopController}=require("./desktop-controller.cjs")
+function attachDesktop(bounds){
+  return new Promise((resolve,reject)=>{
+    if(process.platform!=="win32")return reject(Error("Windows required"))
+    const helper=path.join(__dirname,"desktop.ps1")
+    try{
+      if(crypto.createHash("sha256").update(fs.readFileSync(helper)).digest("hex")!=="257f8bfbde0ee7d0a8039174578b5c36b2204dd59303aedb3bdc1408c38f2432")return reject(Error("Desktop helper integrity check failed"))
+      const h=win.getNativeWindowHandle().readBigUInt64LE()
+      const r=screen.dipToScreenRect(null,bounds)
+      execFile(path.join(process.env.SystemRoot,"System32","WindowsPowerShell","v1.0","powershell.exe"),
+        ["-NoProfile","-NonInteractive","-File",helper,"-Handle",String(h),"-X",String(r.x),"-Y",String(r.y),"-Width",String(r.width),"-Height",String(r.height)],
+        {windowsHide:true,timeout:15000},(err,stdout)=>{
+          if(err||!stdout.includes("DESKTOP_ATTACHED"))reject(Error("Desktop attachment failed"))
+          else resolve()
+        })
+    }catch(e){reject(e)}
+  })
+}
+function displayDesktop(bounds=fit(store.settings.bounds,areas())){
+  desktopWanted=true
+  store.settings.bounds=bounds
+  return desktopController.display(bounds)
+}
+function hideDesktop(){
+  desktopWanted=false
+  desktopController?.hide()
+}
+function resizeDesktop(bounds){
+  store.settings.bounds=bounds
+  if(desktopWanted)displayDesktop(bounds)
+  save()
 }
 async function exchange(params) {
   const r = await fetch("https://oauth2.googleapis.com/token", {
@@ -196,7 +197,7 @@ async function exchange(params) {
 }
 async function login() {
   if (refresh && !authExpired) throw Error("이미 로그인됨");
-  if (!readyConfig) throw Error("배포자 OAuth 구성이 필요합니다. README를 확인하세요.");
+  if (!readyConfig) throw Error("이 빌드에는 Google 로그인 등록 정보가 없습니다. 배포자에게 로그인 설정이 포함된 빌드를 요청하세요.");
   const previous={config,refresh,token,tokenExpiry,authExpired}; const previousOwner=store.owner
   config=readyConfig;
   try {
@@ -388,6 +389,8 @@ function create() {
   win = new BrowserWindow({
     ...fit(store.settings.bounds,areas()),
     minWidth: 600, minHeight: 380,
+    show: false,
+    alwaysOnTop: false,
     frame: false,
     transparent: true,
     skipTaskbar: true,
@@ -400,9 +403,23 @@ function create() {
   });
   win.setContentProtection(true);
   win.setOpacity(1);
+  desktopController=createDesktopController({
+    hide:()=>{if(!win.isDestroyed())win.hide()},
+    show:()=>{if(!win.isDestroyed())win.showInactive()},
+    attach:attachDesktop,
+    onStatus:status=>{
+      store.desktopError=status==="failed"?"바탕화면 연결 실패 · 달력 숨김 (트레이에서 다시 시도)":""
+      if(status==="failed")desktopWanted=false
+      if(tray&&!tray.isDestroyed())tray.setToolTip(store.desktopError||"Google Desktop Calendar")
+      if(!win.isDestroyed())publish()
+    }
+  })
+  if(!diagnostic)win.once("ready-to-show",()=>displayDesktop())
+
   let pending
   const remember=()=>{
     clearTimeout(pending)
+    if(!win.isVisible())return
     store.settings.bounds=win.getBounds()
     pending=setTimeout(save,400)
   }
@@ -432,7 +449,7 @@ function create() {
   win.on("close", (e) => {
     if (!app.quitting) {
       e.preventDefault();
-      win.hide();
+      hideDesktop();
     }
   });
 }
@@ -462,13 +479,13 @@ else
         save();
       }
       powerMonitor.on("lock-screen", () => {
-        win.hide();
+        hideDesktop();
         store.settings.privacy = true;
         save();
         win.webContents.reload();
       });
       create();
-      app.on("second-instance", () => win.show());
+      app.on("second-instance", () => displayDesktop());
       const bitmap = Buffer.alloc(16 * 16 * 4);
       for (let y = 0; y < 16; y++)
         for (let x = 0; x < 16; x++)
@@ -488,9 +505,8 @@ else
       tray.setToolTip("Google Desktop Calendar");
       tray.setContextMenu(
         Menu.buildFromTemplate([
-          { label: "달력 표시", click: () => win.show() },
-          { label: "바탕화면 고정", click: () => desktop() },
-          { label: "일반 위젯 모드", click: () => desktop(true) },
+          { label: "바탕화면 달력 표시 / 다시 연결", click: () => displayDesktop() },
+          { label: "달력 숨기기", click: () => hideDesktop() },
           { label: "잠금 해제", click: () => win.setIgnoreMouseEvents(false) },
           {
             label: "종료",
@@ -501,9 +517,9 @@ else
           },
         ]),
       );
-      tray.on("double-click", () => win.show());
+      tray.on("double-click", () => displayDesktop());
       for(const event of ['display-removed','display-metrics-changed'])
-        screen.on(event,()=>win.setBounds(fit(win.getBounds(),areas())))
+        screen.on(event,()=>resizeDesktop(fit(store.settings.bounds,areas())))
       const handlers = {
         resolve,
         logout,
@@ -527,14 +543,14 @@ else
           if (s.lock === true) win.setIgnoreMouseEvents(true);
           if (s.monitor !== undefined) {
             const d = screen.getAllDisplays().find((d) => d.id === s.monitor);
-            if (d) win.setBounds(d.workArea);
+            if (d) resizeDesktop(d.workArea);
           }
           save();
           return view();
         },
         monitors: () =>
           screen.getAllDisplays().map((d) => ({ id: d.id, label: d.label })),
-        hide: () => win.hide(),
+        hide: () => hideDesktop(),
       };
       for (const [k, fn] of Object.entries(handlers))
         ipcMain.handle(k, (e, ...args) => {

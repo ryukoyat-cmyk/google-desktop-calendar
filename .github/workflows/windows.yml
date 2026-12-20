@@ -16,6 +16,8 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm audit
       - run: npm test
+      - shell: powershell
+        run: .\src\desktop.ps1 -SelfTest
       - run: node node_modules/electron/install.js
       - run: npm run package:win
       - shell: pwsh

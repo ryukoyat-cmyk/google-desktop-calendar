@@ -93,3 +93,8 @@ Electron Tray 및 single-instance lock, app.setLoginItemSettings 또는 설치 �
 - src/sync.cjs에서 페이지 조회, 원격 데이터 스냅샷 및 쓰기 검증을 분리한다. 60초 polling과 수동 조회를 유지한다. 증분 syncToken 방식은 후속 과제로 남긴다.
 - src/fonts는 잠금 파일로 고정된 Fontsource 패키지에서 생성하며 SIL OFL 라이선스를 포함한다.
 - Electron 포터블 배포, SQLite 암호화 BLOB, 기존 Windows 자가진단 유지. 모든 플랫폼 통합 검증은 실제 실행 후 기록한다.
+
+
+## v0.4.1 변경 우선사항
+- 바탕화면 전용 모드. Explorer 계층에 연결 성공한 경우에만 표시하고 실패 시 숨김 유지. 일반 위젯 및 최상위 창 모드 제거.
+- OAuth 앱 등록은 개발자 최초 1회. 일반 사용자에게 API 설정을 요청하지 않으며 로그인 지원 배포본에서 Google 계정 버튼을 제공한다. 로그아웃 시 계정 토큰은 폐기하되 앱 등록 정보는 암호화 저장한다.
