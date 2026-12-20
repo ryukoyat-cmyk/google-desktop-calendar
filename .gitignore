@@ -1,0 +1,14 @@
+node_modules/
+dist/
+src/fonts/
+src/oauth.local.json
+oauth.local.json
+client_secret*.json
+.env*
+*.sqlite*
+*.db
+*.7z
+*.zip
+token
+oauth.json
+cache.json

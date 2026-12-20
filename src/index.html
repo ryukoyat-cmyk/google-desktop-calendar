@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; style-src 'self'; script-src 'self'"
+  /><link rel="stylesheet" href="fonts/index.css" /><link rel="stylesheet" href="style.css" /><title>
+    Google Desktop Calendar
+  </title>
+  <header>
+    <button id="prev">‹</button>
+    <h1 id="month"></h1>
+    <button id="next">›</button><button id="today">오늘</button
+    ><span class="spacer"></span><button id="sync">동기화</button
+    ><button id="connect">Google 계정으로 로그인</button><button id="settings">설정</button><button id="hide">숨기기</button>
+  </header>
+  <small id="info"></small><small id="connections"></small>
+  <div id="status"></div>
+  <div id="week"></div>
+  <main id="grid"></main>
+  <dialog id="editor">
+    <form id="editForm">
+      <h2>일정 / 할 일</h2>
+      <select id="kind">
+        <option value="event">일정</option>
+        <option value="task">할 일</option></select
+      ><select id="group"></select
+      ><input id="title" required maxlength="1000" placeholder="제목" /><input
+        id="date"
+        type="date"
+        required
+      /><label><input id="completed" type="checkbox" /> 완료 (할 일)</label>
+      <div>
+        <button type="submit">저장</button
+        ><button type="button" id="remove">삭제</button
+        ><button type="button" id="cancel">취소</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="prefs">
+    <h2>개인 설정</h2>
+    <label><input type="checkbox" id="privacy" /> 달력 제목 가리기</label
+    ><button id="logout">로그아웃</button
+    ><button id="login">Google 연결</button
+    ><label
+      >배경 불투명도
+      <input id="opacity" type="range" min="10" max="100" value="70" /></label
+    ><label><input id="startup" type="checkbox" /> 자동 실행</label
+    ><select id="monitor"></select
+    ><button id="lock">입력 잠금 (트레이에서 해제)</button>
+    <div id="filters"></div>
+    <button id="closePrefs">닫기</button>
+  </dialog>
+  <script src="renderer.js"></script>
+</html>

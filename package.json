@@ -1,0 +1,16 @@
+{
+  "name": "google-desktop-calendar",
+  "version": "0.4.0",
+  "private": true,
+  "main": "src/main.cjs",
+  "scripts": {
+    "start": "npm run fonts && electron .",
+    "test": "node --test",
+    "package:win": "npm run fonts && node build.cjs",
+    "fonts": "node fonts.cjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/noto-sans-kr": "5.3.2",
+    "electron": "45.8.2"
+  }
+}

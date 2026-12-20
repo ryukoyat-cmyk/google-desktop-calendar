@@ -1,0 +1,37 @@
+
+> google-desktop-calendar@0.4.0 test
+> node --test
+
+✔ fail closed (1.694855ms)
+✔ codec and purge (3.345921ms)
+✔ {"force":true} (0.170797ms)
+✔ {"remove":true} (0.142326ms)
+✔ {"id":"unknown"} (0.135073ms)
+✔ {"date":"2026-02-30"} (0.229289ms)
+✔ {"kind":"other"} (0.097171ms)
+✔ {"title":""} (0.06367ms)
+✔ reader (0.285923ms)
+✔ account boundary (0.844282ms)
+✔ ambiguous task not retried, FIFO halted (0.248739ms)
+✔ stable event identifier (0.461505ms)
+✔ interrupted operation blocked (0.521626ms)
+✔ etag mismatch held (0.218691ms)
+✔ disconnected display (1.01883ms)
+✔ negative monitor position (0.268313ms)
+✔ small screen (0.070474ms)
+✔ paginated remote list and deletion filtering (1.963694ms)
+✔ calendar pull filters cancelled from remote (0.327825ms)
+✔ mock Calendar create pull update delete roundtrip (5.438179ms)
+✔ mock Tasks create complete reopen delete (no due date) (0.626767ms)
+✔ fresh remote ETag blocks write (0.536021ms)
+✔ event retry duplicate id reconciles identical remote (0.332347ms)
+✔ all-day event keeps exclusive end (0.142727ms)
+✔ invalid OAuth settings fail closed (0.269306ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 245.249595

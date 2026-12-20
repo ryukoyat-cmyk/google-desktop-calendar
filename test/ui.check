@@ -1,0 +1,21 @@
+const {JSDOM}=require('jsdom'),fs=require('fs'),assert=require('assert')
+const w=new JSDOM(fs.readFileSync('src/index.html','utf8'),{runScripts:'outside-only'}).window
+const $=id=>w.document.getElementById(id)
+w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false}
+w.calendar={data:async()=>({connected:true,settings:{privacy:true,opacity:.7},calendars:[{id:'a',summary:'demo',accessRole:'owner'}],lists:[],tasks:[],events:[],queue:[]}),onData:()=>{},monitors:async()=>[{id:1,label:'PC'}],edit:async x=>{w.edited=x},hide:()=>{}}
+w.eval(fs.readFileSync('src/renderer.js','utf8'))
+setImmediate(async()=>{
+ assert.equal($('grid').children.length,42)
+ const m=$('month').textContent
+ $('next').click();assert.notEqual($('month').textContent,m)
+ $('today').click();assert.equal($('month').textContent,m)
+ const cell=$('grid').children[10]
+ cell.ondblclick({target:cell})
+ $('title').value='test'
+ $('editForm').onsubmit({preventDefault(){}})
+ assert.equal(w.edited.title,'test')
+ await $('settings').onclick()
+ assert.equal($('opacity').value,'70')
+ $('closePrefs').click()
+ console.log('UI mock OK')
+})

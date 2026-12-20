@@ -1,0 +1,132 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    14px "Noto Sans KR Variable",
+    "Malgun Gothic",
+    sans-serif;
+  color: #fff;
+  background: rgba(23,35,51,var(--bg-opacity,0.7));
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  -webkit-app-region: drag;
+}
+button,
+input,
+select {
+  font: inherit;
+  padding: 7px;
+  border: 1px solid #8190a0;
+  border-radius: 5px;
+  background: #25364b;
+  color: white;
+  -webkit-app-region: no-drag;
+}
+button {
+  cursor: pointer;
+}
+h1 {
+  font-size: 24px;
+  margin: 0;
+}
+.spacer {
+  flex: 1;
+}
+#status {
+  padding: 0 14px 6px;
+  color: #c5d4e4;
+}
+#week,
+#grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+#week span {
+  text-align: center;
+  padding: 8px;
+}
+#grid {
+  flex: 1;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  border-top: 1px solid #718095;
+}
+.day {
+  border-right: 1px solid #718095;
+  border-bottom: 1px solid #718095;
+  padding: 5px;
+  overflow: auto;
+}
+.muted {
+  opacity: 0.45;
+}
+.today {
+  background: rgba(92,143,191,.23);
+}
+.number {
+  font-weight: bold;
+}
+.lunar {
+  font-size: 10px;
+  color: #c1cbd5;
+  margin-left: 6px;
+}
+.item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 3px;
+  margin: 3px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.task {
+  border-style: dashed;
+}
+.holiday {
+  color: #ffaaaa;
+}
+dialog {
+  background: #172333;
+  color: white;
+  border: 1px solid #8190a0;
+  border-radius: 12px;
+  min-width: 320px;
+}
+dialog input,
+dialog select,
+dialog label {
+  display: block;
+  margin: 8px 0;
+  width: 100%;
+}
+dialog input[type="checkbox"] {
+  display: inline;
+  width: auto;
+}
+dialog::backdrop {
+  background: #0008;
+}
+small {
+  padding: 0 14px;
+  color: #b6defb;
+}
+dialog {
+  max-height: 85vh;
+  overflow: auto;
+}
+button:disabled {
+  opacity: 0.5;
+}
+
+.task-row{display:flex;align-items:center;gap:3px}.task-row input{margin:0;flex:none}.task-row button{min-width:0}.completed{text-decoration:line-through} #connections{padding-bottom:4px}
