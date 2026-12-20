@@ -47,7 +47,7 @@ npm run package:win
 ## 테스트
 
 `npm test` — 가상 API 및 오프라인 데이터 모의 회귀 테스트. 실제 Google 계정 또는 Windows 실기기 테스트가 아닙니다.
-실행 결과는 TEST.txt를 참조하세요. GitHub Actions의 Windows 자가진단 워크플로는 수동 실행입니다.
+실행 결과는 TEST.txt를 참조하세요. GitHub Actions의 Windows 자가진단 워크플로는 main 브랜치 Push 또는 수동 실행으로 작동합니다.
 
 ## 라이선스
 
